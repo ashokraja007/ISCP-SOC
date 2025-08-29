@@ -1,0 +1,15 @@
+Proposed Solution: Sidecar Container
+
+We will deploy the Python PII tool as a Sidecar Container that runs alongside the main API Routes Proxy to intercept traffic specifically for the following routes:
+1. /api/logs and /api/logs/recent
+2. /api/analyze and /api/analyze/stream
+
+
+- PII data must be stored unredacted in the primary database. Therefore, the sidecar will not interfere with traffic to the Order Service.
+- This setup ensures PII is redacted only before being sent to insecure, widely accessible systems like logs or analytics tools, while the original data remains intact for secure business operations inside the organisation.
+
+Justification
+Scalability: The sidecar can scale horizontally with the API proxy. More traffic to the proxy means more sidecars are automatically created to handle the load.
+Low Latency: The sidecar is in the same pod as the proxy, so communication between them is extremely fast (localhost) with only negligible delay.
+Cost-Effectiveness: It uses our existing container infrastructure, avoiding the need for a separate, dedicated service and its associated costs.
+Ease of Integration: The PII tool is completely separate from the proxy's code. This allows us to update the PII detector without ever changing or redeploying the main application.
